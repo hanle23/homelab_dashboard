@@ -1,0 +1,12 @@
+<article>
+  <header>{{.Title}}</header>
+  {{with index .Data "slideshow"}}
+    <p><strong>{{index . "title"}}</strong></p>
+    <p>by {{index . "author"}}</p>
+    <ul>
+      {{range index . "slides"}}
+        <li>{{index . "title"}} ({{index . "type"}})</li>
+      {{end}}
+    </ul>
+  {{end}}
+</article>
