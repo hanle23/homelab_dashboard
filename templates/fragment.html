@@ -1,12 +1,10 @@
 {{range .Tiles}}
-<div style="grid-column: span {{.Cols}}; grid-row: span {{.Rows}}">
+<div class="tile" style="--cols: {{.Cols}}; --rows: {{.Rows}}">
   {{if .Err}}
   <article>
     <header>Error</header>
     <p class="tile-err">{{.Err}}</p>
   </article>
-  {{else}}
-  {{.HTML}}
-  {{end}}
+  {{else}} {{.HTML}} {{end}}
 </div>
 {{end}}

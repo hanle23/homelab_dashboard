@@ -12,8 +12,39 @@ widgets:
     display_name: Demo
     enabled: true
     order: 1
+    cols: 5
+    rows: 4
+    connection: example
+    config:
+      path: /json
+    template_path: templates/widgets/demo.html
+
+  - id: demo2
+    display_name: Demo
+    enabled: true
+    order: 4
+    cols: 5
+    rows: 3
+    connection: example
+    config:
+      path: /json
+    template_path: templates/widgets/demo.html
+  - id: demo3
+    display_name: Demo
+    enabled: true
+    order: 3
     cols: 2
-    rows: 1
+    rows: 3
+    connection: example
+    config:
+      path: /json
+    template_path: templates/widgets/demo.html
+  - id: demo4
+    display_name: Demo
+    enabled: true
+    order: 2
+    cols: 2
+    rows: 3
     connection: example
     config:
       path: /json
