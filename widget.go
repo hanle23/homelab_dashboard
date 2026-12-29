@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"sync"
 	"time"
 )
@@ -11,6 +12,7 @@ type WidgetOutput struct {
 	Title        string
 	Cols, Rows   int
 	Data         any
+	Fields       map[string]any
 	TemplatePath string
 }
 
@@ -22,6 +24,41 @@ type Widget interface {
 type WidgetResult struct {
 	Output WidgetOutput
 	Err    error
+}
+
+type sourceWidget struct {
+	id           string
+	title        string
+	cols         int
+	rows         int
+	templatePath string
+	source       Source
+	params       map[string]any
+	fields       map[string]FieldSpec
+}
+
+func (w sourceWidget) Name() string { return w.id }
+
+func (w sourceWidget) Fetch(ctx context.Context) (WidgetOutput, error) {
+	data, err := w.source.Fetch(ctx, w.params)
+	if err != nil {
+		return WidgetOutput{}, fmt.Errorf("widget %s: %w", w.id, err)
+	}
+
+	fields, err := mapFields(data, w.fields)
+	if err != nil {
+		return WidgetOutput{}, fmt.Errorf("widget %s: %w", w.id, err)
+	}
+
+	return WidgetOutput{
+		ID:           w.id,
+		Title:        w.title,
+		Cols:         w.cols,
+		Rows:         w.rows,
+		Data:         data,
+		Fields:       fields,
+		TemplatePath: w.templatePath,
+	}, nil
 }
 
 func fetchAll(ctx context.Context, widgets []Widget, timeout time.Duration) []WidgetResult {

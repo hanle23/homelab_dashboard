@@ -12,9 +12,9 @@ import (
 )
 
 var (
-	tmpl      = template.Must(template.ParseFiles("templates/index.html"))
-	fragTmpl  = template.Must(template.ParseFiles("templates/fragment.html"))
-	app       *AppConfig
+	tmpl     = template.Must(template.ParseFiles("templates/index.html"))
+	fragTmpl = template.Must(template.ParseFiles("templates/fragment.html"))
+	app      *AppConfig
 )
 
 type Tile struct {

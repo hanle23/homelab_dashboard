@@ -3,7 +3,13 @@ grid:
 
 connections:
   example:
+    type: http
     base_url: https://httpbin.org
+    auth:
+      type: none
+  prometheus:
+    type: prometheus
+    base_url: http://100.72.237.230
     auth:
       type: none
 
@@ -49,3 +55,39 @@ widgets:
     config:
       path: /json
     template_path: templates/widgets/demo.html
+
+  - id: node-k3s-node1
+    display_name: k3s-node1
+    enabled: true
+    order: 5
+    cols: 3
+    rows: 3
+    connection: prometheus
+    template_path: templates/widgets/node_stats.html
+    config:
+      queries:
+        up: 'up{instance="10.0.0.74:9100"}'
+        node: 'node_uname_info{instance="10.0.0.74:9100"}'
+        cpu: '100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle", instance="10.0.0.74:9100"}[5m])) * 100)'
+        memory: '100 * (1 - node_memory_MemAvailable_bytes{instance="10.0.0.74:9100"} / node_memory_MemTotal_bytes{instance="10.0.0.74:9100"})'
+        disk: '100 * (1 - node_filesystem_avail_bytes{instance="10.0.0.74:9100", mountpoint="/"} / node_filesystem_size_bytes{instance="10.0.0.74:9100", mountpoint="/"})'
+        load: 'node_load1{instance="10.0.0.74:9100"}'
+    fields:
+      up:
+        path: up.data.result.0.value.1
+        type: bool
+      node:
+        path: node.data.result.0.metric.nodename
+        type: string
+      cpu:
+        path: cpu.data.result.0.value.1
+        type: number
+      memory:
+        path: memory.data.result.0.value.1
+        type: number
+      disk:
+        path: disk.data.result.0.value.1
+        type: number
+      load:
+        path: load.data.result.0.value.1
+        type: number
