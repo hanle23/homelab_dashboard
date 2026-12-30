@@ -12,9 +12,10 @@ import (
 )
 
 var (
-	tmpl     = template.Must(template.ParseFiles("templates/index.html"))
-	fragTmpl = template.Must(template.ParseFiles("templates/fragment.html"))
-	app      *AppConfig
+	tmpl       = template.Must(template.ParseFiles("templates/index.html"))
+	fragTmpl   = template.Must(template.ParseFiles("templates/fragment.html"))
+	configTmpl = template.Must(template.ParseFiles("templates/config.html"))
+	store      *ConfigStore
 )
 
 type Tile struct {
@@ -65,8 +66,8 @@ func renderTiles(results []WidgetResult) []Tile {
 	return tiles
 }
 
-func fetchTiles(ctx context.Context) ([]Tile, error) {
-	widgets, err := widgetsFromConfig(app)
+func fetchTiles(ctx context.Context, cfg *AppConfig) ([]Tile, error) {
+	widgets, err := widgetsFromConfig(cfg)
 	if err != nil {
 		return nil, err
 	}
@@ -75,7 +76,8 @@ func fetchTiles(ctx context.Context) ([]Tile, error) {
 }
 
 func handleIndex(w http.ResponseWriter, r *http.Request) {
-	tiles, err := fetchTiles(r.Context())
+	cfg := store.Get()
+	tiles, err := fetchTiles(r.Context(), cfg)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -87,7 +89,7 @@ func handleIndex(w http.ResponseWriter, r *http.Request) {
 		Tiles   []Tile
 	}{
 		Title:   "Homelab Dashboard",
-		Columns: app.Grid.Columns,
+		Columns: cfg.Grid.Columns,
 		Tiles:   tiles,
 	}
 
@@ -97,7 +99,7 @@ func handleIndex(w http.ResponseWriter, r *http.Request) {
 }
 
 func handleWidgets(w http.ResponseWriter, r *http.Request) {
-	tiles, err := fetchTiles(r.Context())
+	tiles, err := fetchTiles(r.Context(), store.Get())
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -123,11 +125,16 @@ func main() {
 	if err != nil {
 		log.Fatalf("load config: %v", err)
 	}
-	app = cfg
+	store = NewConfigStore(path, cfg)
 	log.Printf("loaded %d widgets, %d connections", len(cfg.Widgets), len(cfg.Connections))
 
 	http.HandleFunc("/", handleIndex)
 	http.HandleFunc("/widgets", handleWidgets)
+	http.HandleFunc("/config", handleConfigPage)
+	http.HandleFunc("POST /config/grid", handleGridUpdate)
+	http.HandleFunc("POST /config/widgets", handleWidgetCreate)
+	http.HandleFunc("POST /config/widgets/{id}", handleWidgetUpdate)
+	http.HandleFunc("POST /config/widgets/{id}/delete", handleWidgetDelete)
 	log.Println("listening on :8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }

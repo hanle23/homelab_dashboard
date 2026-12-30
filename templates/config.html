@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Widget configuration</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
+    />
+    <style>
+      .config-header {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+      }
+      .config-header h1 {
+        margin: 0;
+      }
+      .widget-config {
+        margin-bottom: 1rem;
+      }
+      .widget-config summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .config-grid {
+        display: grid;
+        gap: 0.5rem 0.75rem;
+        grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      }
+      .config-actions {
+        align-items: center;
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+      }
+      textarea {
+        font-family: monospace;
+        font-size: 0.85rem;
+      }
+      .tile-err {
+        color: var(--pico-del-color);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <header class="config-header">
+        <h1>Widget configuration</h1>
+        <a href="/" role="button" class="secondary outline">Back to dashboard</a>
+      </header>
+      <p>
+        <small>Changes are validated and saved to config.yaml immediately.</small>
+      </p>
+
+      {{if .Message}}
+      <p role="status">{{.Message}}</p>
+      {{end}} {{if .Error}}
+      <p class="tile-err" role="alert">{{.Error}}</p>
+      {{end}}
+
+      <article>
+        <header>Grid</header>
+        <form method="post" action="/config/grid" class="config-grid">
+          <label>
+            Columns
+            <input
+              type="number"
+              name="columns"
+              min="1"
+              max="24"
+              value="{{.Columns}}"
+              required
+            />
+          </label>
+          <div class="config-actions">
+            <button type="submit">Save grid</button>
+          </div>
+        </form>
+      </article>
+
+      <h2>Widgets</h2>
+      {{range .Widgets}} {{$selected := .Connection}}
+      <details class="widget-config" {{if .Open}}open{{end}}>
+        <summary>
+          {{.DisplayName}} <small>({{.ID}})</small> — {{if .Enabled}}enabled{{else}}disabled{{end}}
+        </summary>
+        <form method="post" action="/config/widgets/{{.ID}}">
+          <div class="config-grid">
+            <label>
+              Display name
+              <input name="display_name" value="{{.DisplayName}}" required />
+            </label>
+            <label>
+              Order
+              <input type="number" name="order" value="{{.Order}}" required />
+            </label>
+            <label>
+              Columns
+              <input type="number" name="cols" min="1" value="{{.Cols}}" required />
+            </label>
+            <label>
+              Rows
+              <input type="number" name="rows" min="1" value="{{.Rows}}" required />
+            </label>
+            <label>
+              Connection
+              <select name="connection" required>
+                {{range $.Connections}}
+                <option value="{{.}}" {{if eq . $selected}}selected{{end}}>
+                  {{.}}
+                </option>
+                {{end}}
+              </select>
+            </label>
+            <label>
+              Template path
+              <input name="template_path" value="{{.TemplatePath}}" required />
+            </label>
+          </div>
+          <label>
+            <input type="checkbox" name="enabled" {{if .Enabled}}checked{{end}} />
+            Enabled
+          </label>
+          <label>
+            Config YAML
+            <textarea name="config" rows="5">{{.ConfigYAML}}</textarea>
+          </label>
+          <label>
+            Fields YAML
+            <textarea name="fields" rows="6">{{.FieldsYAML}}</textarea>
+          </label>
+          <div class="config-actions">
+            <button type="submit">Save</button>
+            <button
+              type="submit"
+              formaction="/config/widgets/{{.ID}}/delete"
+              class="secondary outline"
+              onclick="return confirm('Delete this widget?')"
+            >
+              Delete
+            </button>
+          </div>
+        </form>
+      </details>
+      {{end}}
+
+      <h2>Add widget</h2>
+      <article>
+        <form method="post" action="/config/widgets">
+          <div class="config-grid">
+            <label> ID <input name="id" required /> </label>
+            <label>
+              Display name
+              <input name="display_name" required />
+            </label>
+            <label>
+              Order
+              <input type="number" name="order" value="0" required />
+            </label>
+            <label>
+              Columns
+              <input type="number" name="cols" min="1" value="3" required />
+            </label>
+            <label>
+              Rows
+              <input type="number" name="rows" min="1" value="3" required />
+            </label>
+            <label>
+              Connection
+              <select name="connection" required>
+                {{range .Connections}}
+                <option value="{{.}}">{{.}}</option>
+                {{end}}
+              </select>
+            </label>
+            <label>
+              Template path
+              <input
+                name="template_path"
+                value="templates/widgets/node_stats.html"
+                required
+              />
+            </label>
+          </div>
+          <label>
+            <input type="checkbox" name="enabled" checked />
+            Enabled
+          </label>
+          <label>
+            Config YAML
+            <textarea name="config" rows="5"></textarea>
+          </label>
+          <label>
+            Fields YAML
+            <textarea name="fields" rows="6"></textarea>
+          </label>
+          <button type="submit">Add widget</button>
+        </form>
+      </article>
+
+      {{if .Groups}}
+      <h2>Groups</h2>
+      {{range .Groups}}
+      <article>
+        <header>
+          {{.DisplayName}} <small>({{.ID}})</small>
+        </header>
+        <p>Status: {{if .Enabled}}enabled{{else}}disabled{{end}}</p>
+        <p>
+          Widgets: {{range $i, $id := .Widgets}}{{if $i}}, {{end}}{{$id}}{{end}}
+        </p>
+      </article>
+      {{end}} {{end}}
+    </main>
+  </body>
+</html>
