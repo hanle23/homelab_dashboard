@@ -13,10 +13,7 @@ func widgetsFromConfig(cfg *AppConfig) ([]Widget, error) {
 	var items []ordered
 	sources := make(map[string]Source)
 
-	for _, w := range cfg.Widgets {
-		if !w.Enabled {
-			continue
-		}
+	buildWidget := func(w WidgetConfig) (Widget, error) {
 		source, ok := sources[w.Connection]
 		if !ok {
 			conn, exists := cfg.Connections[w.Connection]
@@ -31,22 +28,95 @@ func widgetsFromConfig(cfg *AppConfig) ([]Widget, error) {
 			sources[w.Connection] = source
 		}
 
+		return sourceWidget{
+			id:           w.ID,
+			title:        w.DisplayName,
+			cols:         w.Cols,
+			rows:         w.Rows,
+			templatePath: w.TemplatePath,
+			source:       source,
+			params:       w.Config,
+			fields:       w.Fields,
+		}, nil
+	}
+
+	widgetsByID := make(map[string]WidgetConfig, len(cfg.Widgets))
+	for _, w := range cfg.Widgets {
+		if w.ID == "" {
+			return nil, fmt.Errorf("widget id is required")
+		}
+		if _, exists := widgetsByID[w.ID]; exists {
+			return nil, fmt.Errorf("duplicate widget id %q", w.ID)
+		}
+		widgetsByID[w.ID] = w
+	}
+
+	groupIDs := make(map[string]bool)
+	grouped := make(map[string]bool)
+
+	for _, g := range cfg.Groups {
+		if !g.Enabled {
+			continue
+		}
+		if g.ID == "" {
+			return nil, fmt.Errorf("group id is required")
+		}
+		if _, exists := widgetsByID[g.ID]; exists {
+			return nil, fmt.Errorf("group %s: id conflicts with a widget id", g.ID)
+		}
+		if groupIDs[g.ID] {
+			return nil, fmt.Errorf("duplicate group id %q", g.ID)
+		}
+		groupIDs[g.ID] = true
+		if len(g.Widgets) == 0 {
+			return nil, fmt.Errorf("group %s: widgets is required", g.ID)
+		}
+
+		members := make([]Widget, 0, len(g.Widgets))
+		for _, id := range g.Widgets {
+			wc, exists := widgetsByID[id]
+			if !exists {
+				return nil, fmt.Errorf("group %s: unknown widget %q", g.ID, id)
+			}
+			if !wc.Enabled {
+				return nil, fmt.Errorf("group %s: widget %q is disabled", g.ID, id)
+			}
+			if grouped[id] {
+				return nil, fmt.Errorf("group %s: widget %q already belongs to a group", g.ID, id)
+			}
+			grouped[id] = true
+			member, err := buildWidget(wc)
+			if err != nil {
+				return nil, fmt.Errorf("group %s: %w", g.ID, err)
+			}
+			members = append(members, member)
+		}
+
 		items = append(items, ordered{
-			order: w.Order,
-			widget: sourceWidget{
-				id:           w.ID,
-				title:        w.DisplayName,
-				cols:         w.Cols,
-				rows:         w.Rows,
-				templatePath: w.TemplatePath,
-				source:       source,
-				params:       w.Config,
-				fields:       w.Fields,
+			order: g.Order,
+			widget: groupWidget{
+				id:           g.ID,
+				title:        g.DisplayName,
+				cols:         g.Cols,
+				rows:         g.Rows,
+				templatePath: g.TemplatePath,
+				members:      members,
 			},
 		})
 	}
 
-	sort.Slice(items, func(i, j int) bool {
+	for _, w := range cfg.Widgets {
+		if !w.Enabled || grouped[w.ID] {
+			continue
+		}
+		widget, err := buildWidget(w)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, ordered{order: w.Order, widget: widget})
+	}
+
+	sort.SliceStable(items, func(i, j int) bool {
 		return items[i].order < items[j].order
 	})
 

@@ -13,6 +13,20 @@ connections:
     auth:
       type: none
 
+# Groups merge multiple widgets into one tile. Member widgets are fetched
+# concurrently and are not rendered individually while referenced by an enabled
+# group. Group templates receive .Members (ID, Title, Data, Fields, Err).
+# groups:
+#   - id: nodes
+#     display_name: Nodes
+#     enabled: true
+#     order: 5
+#     cols: 6
+#     rows: 3
+#     template_path: templates/widgets/node_group.html
+#     widgets:
+#       - node-k3s-node1
+
 widgets:
   - id: demo
     display_name: Demo

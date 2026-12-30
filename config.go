@@ -9,6 +9,7 @@ import (
 type AppConfig struct {
 	Grid        GridConfig            `yaml:"grid"`
 	Connections map[string]Connection `yaml:"connections"`
+	Groups      []GroupConfig         `yaml:"groups"`
 	Widgets     []WidgetConfig        `yaml:"widgets"`
 }
 
@@ -42,6 +43,19 @@ type WidgetConfig struct {
 	Config       map[string]any       `yaml:"config"`
 	Fields       map[string]FieldSpec `yaml:"fields"`
 	TemplatePath string               `yaml:"template_path"`
+}
+
+// GroupConfig defines a tile that renders several widgets together. Widgets
+// lists the member widget IDs in display order.
+type GroupConfig struct {
+	ID           string   `yaml:"id"`
+	DisplayName  string   `yaml:"display_name"`
+	Enabled      bool     `yaml:"enabled"`
+	Order        int      `yaml:"order"`
+	Cols         int      `yaml:"cols"`
+	Rows         int      `yaml:"rows"`
+	TemplatePath string   `yaml:"template_path"`
+	Widgets      []string `yaml:"widgets"`
 }
 
 // FieldSpec describes how to extract one value from the source response for a

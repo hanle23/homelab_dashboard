@@ -45,6 +45,19 @@
         justify-content: space-between;
         gap: 0.5rem;
       }
+      .node-group-header {
+        margin-bottom: 0.5rem;
+      }
+      .node-group-members {
+        display: grid;
+        gap: 0.75rem;
+        grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+      }
+      .node-group-member {
+        border: 1px solid var(--pico-muted-border-color);
+        border-radius: var(--pico-border-radius);
+        padding: 0.5rem 0.6rem;
+      }
       .node-status {
         border-radius: 999px;
         font-size: 0.7rem;
