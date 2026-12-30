@@ -39,6 +39,51 @@
         color: var(--pico-del-color);
         font-size: 0.85rem;
       }
+      .node-stats-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .node-status {
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        padding: 0.15rem 0.5rem;
+      }
+      .node-status-up {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .node-status-down {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .stat-grid {
+        display: grid;
+        gap: 0.5rem 0.75rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0.5rem 0 0;
+      }
+      .stat {
+        border: 1px solid var(--pico-muted-border-color);
+        border-radius: var(--pico-border-radius);
+        margin: 0;
+        padding: 0.5rem 0.6rem;
+      }
+      .stat dt {
+        color: var(--pico-muted-color);
+        font-size: 0.7rem;
+        letter-spacing: 0.04em;
+        margin: 0;
+        text-transform: uppercase;
+      }
+      .stat dd {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0.15rem 0 0;
+      }
     </style>
   </head>
   <body>

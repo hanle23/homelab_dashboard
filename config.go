@@ -1,8 +1,9 @@
 package main
 
 import (
-	"gopkg.in/yaml.v3"
 	"os"
+
+	"gopkg.in/yaml.v3"
 )
 
 type AppConfig struct {
@@ -16,6 +17,7 @@ type GridConfig struct {
 }
 
 type Connection struct {
+	Type    string     `yaml:"type"`
 	BaseURL string     `yaml:"base_url"`
 	Auth    AuthConfig `yaml:"auth"`
 }
@@ -30,15 +32,27 @@ type AuthConfig struct {
 }
 
 type WidgetConfig struct {
-	ID           string         `yaml:"id"`
-	DisplayName  string         `yaml:"display_name"`
-	Enabled      bool           `yaml:"enabled"`
-	Order        int            `yaml:"order"`
-	Cols         int            `yaml:"cols"`
-	Rows         int            `yaml:"rows"`
-	Connection   string         `yaml:"connection"`
-	Config       map[string]any `yaml:"config"`
-	TemplatePath string         `yaml:"template_path"`
+	ID           string               `yaml:"id"`
+	DisplayName  string               `yaml:"display_name"`
+	Enabled      bool                 `yaml:"enabled"`
+	Order        int                  `yaml:"order"`
+	Cols         int                  `yaml:"cols"`
+	Rows         int                  `yaml:"rows"`
+	Connection   string               `yaml:"connection"`
+	Config       map[string]any       `yaml:"config"`
+	Fields       map[string]FieldSpec `yaml:"fields"`
+	TemplatePath string               `yaml:"template_path"`
+}
+
+// FieldSpec describes how to extract one value from the source response for a
+// widget template. Path uses gjson path syntax and is evaluated against the
+// JSON response. Regex is an optional transform applied to the selected value.
+type FieldSpec struct {
+	Path    string `yaml:"path"`
+	Type    string `yaml:"type"`
+	Regex   string `yaml:"regex"`
+	Group   int    `yaml:"group"`
+	Default any    `yaml:"default"`
 }
 
 func LoadConfig(path string) (*AppConfig, error) {

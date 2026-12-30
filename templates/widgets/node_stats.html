@@ -1,0 +1,30 @@
+<article class="node-stats">
+  <header class="node-stats-header">
+    <span>{{.Title}}</span>
+    <span class="node-status {{if .Fields.up}}node-status-up{{else}}node-status-down{{end}}">
+      {{if .Fields.up}}UP{{else}}DOWN{{end}}
+    </span>
+  </header>
+  <dl class="stat-grid">
+    <div class="stat">
+      <dt>Node</dt>
+      <dd>{{.Fields.node}}</dd>
+    </div>
+    <div class="stat">
+      <dt>CPU</dt>
+      <dd>{{printf "%.1f" .Fields.cpu}}%</dd>
+    </div>
+    <div class="stat">
+      <dt>Memory</dt>
+      <dd>{{printf "%.1f" .Fields.memory}}%</dd>
+    </div>
+    <div class="stat">
+      <dt>Disk</dt>
+      <dd>{{printf "%.1f" .Fields.disk}}%</dd>
+    </div>
+    <div class="stat">
+      <dt>Load (1m)</dt>
+      <dd>{{printf "%.2f" .Fields.load}}</dd>
+    </div>
+  </dl>
+</article>
