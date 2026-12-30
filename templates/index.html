@@ -10,6 +10,13 @@
     />
     <script src="https://unpkg.com/htmx.org@2"></script>
     <style>
+      .dashboard-header {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: space-between;
+      }
       .dashboard {
         container-type: inline-size;
         display: grid;
@@ -101,7 +108,10 @@
   </head>
   <body>
     <main class="container">
-      <h1>{{.Title}}</h1>
+      <header class="dashboard-header">
+        <h1>{{.Title}}</h1>
+        <a href="/config" role="button" class="secondary outline">Configure</a>
+      </header>
       <div
         class="dashboard"
         style="--columns: {{.Columns}}"
